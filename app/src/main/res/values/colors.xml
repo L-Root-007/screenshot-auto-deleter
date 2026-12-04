@@ -1,0 +1,13 @@
+<resources>
+    <color name="brand_light_blue">#DFF3FF</color>
+    <color name="brand_light_blue_deep">#A9D9F5</color>
+    <color name="brand_dark_green">#0F5A43</color>
+    <color name="brand_dark_green_soft">#1E7A5B</color>
+    <color name="brand_ink">#16302A</color>
+    <color name="brand_muted">#5E746D</color>
+    <color name="brand_surface">#F7FCFF</color>
+    <color name="brand_card">#FFFFFF</color>
+    <color name="brand_success_bg">#E4F5EC</color>
+    <color name="brand_warning_bg">#FFF4D8</color>
+    <color name="white">#FFFFFF</color>
+</resources>
