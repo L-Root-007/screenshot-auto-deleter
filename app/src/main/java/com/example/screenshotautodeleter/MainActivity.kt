@@ -21,6 +21,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var permissionText: TextView
     private lateinit var toggleButton: MaterialButton
     private lateinit var settingsButton: MaterialButton
+    private lateinit var popupButton: MaterialButton
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -35,6 +36,7 @@ class MainActivity : AppCompatActivity() {
         permissionText = findViewById(R.id.permissionText)
         toggleButton = findViewById(R.id.toggleButton)
         settingsButton = findViewById(R.id.settingsButton)
+        popupButton = findViewById(R.id.popupButton)
 
         toggleButton.setOnClickListener {
             if (hasRequiredPermissions()) {
@@ -49,6 +51,16 @@ class MainActivity : AppCompatActivity() {
                 data = Uri.fromParts("package", packageName, null)
             }
             startActivity(intent)
+        }
+
+        popupButton.setOnClickListener {
+            if (!Settings.canDrawOverlays(this)) {
+                val intent = Intent(
+                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:$packageName")
+                )
+                startActivity(intent)
+            }
         }
     }
 
@@ -128,6 +140,12 @@ class MainActivity : AppCompatActivity() {
             getString(R.string.permissions_granted)
         } else {
             getString(R.string.permissions_missing, missing.joinToString { it.substringAfterLast('.') })
+        }
+
+        popupButton.text = if (Settings.canDrawOverlays(this)) {
+            getString(R.string.popups_allowed)
+        } else {
+            getString(R.string.allow_popups)
         }
     }
 }

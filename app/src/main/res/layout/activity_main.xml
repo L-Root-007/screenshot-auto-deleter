@@ -111,6 +111,18 @@
             app:cornerRadius="16dp"
             app:strokeColor="@color/brand_dark_green" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/popupButton"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:minHeight="52dp"
+            android:text="@string/allow_popups"
+            android:textAllCaps="false"
+            app:cornerRadius="16dp"
+            app:strokeColor="@color/brand_dark_green" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

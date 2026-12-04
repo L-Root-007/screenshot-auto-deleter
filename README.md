@@ -1,16 +1,24 @@
 # Screenshot Auto Deleter (Android)
 
-Android app that runs in the background, detects newly taken screenshots, and shows a notification popup with a preview and delete-timer actions.
+Android app that runs in the background, detects newly taken screenshots, and shows the **Mark** popup — a dark overlay with a preview, a “Keep the Best, Shred the Rest” shredder illustration, and delete-timer actions.
 
 ## What it does
 
-- Runs a foreground service to watch `MediaStore.Images` for new screenshots.
-- When a screenshot is detected, posts a high-priority notification with:
-  - screenshot preview
-  - screenshot name and taken time
-  - actions: **45 min**, **1 hour**, **2 hours**, **24 hours**, **Keep**
-- If you pick a timer, it schedules exact deletion with WorkManager after the selected delay.
-- "Keep" dismisses the prompt and leaves the screenshot alone.
+- Runs a foreground service watching `MediaStore.Images` for new screenshots.
+- When a screenshot is detected, shows a dark **Mark** popup over the current screen (requires “Display over other apps”):
+  - screenshot preview on the left
+  - shredder illustration + tagline on the right
+  - actions: **45 minutes**, **2 hours**, **3 days**, **Keep**
+- If overlay permission is not granted, falls back to a high-priority notification with the same actions.
+- Choosing a timer schedules deletion with WorkManager after the selected delay.
+- “Keep” dismisses the popup and leaves the screenshot alone.
+
+## Setup on the phone
+
+1. Install the APK.
+2. Grant photo/media and notification permissions.
+3. Tap **Allow popups over other apps** so the Mark popup can appear over other apps.
+4. Tap **Start monitoring**.
 
 ## Project
 
@@ -21,23 +29,22 @@ Android app that runs in the background, detects newly taken screenshots, and sh
 
 ## Build
 
-1. Open `android-screenshot-deleter` in Android Studio.
-2. Let Gradle sync / generate wrapper if needed.
-3. Run on a physical Android device (recommended for screenshot/media behavior).
-4. Grant image/media and notification permissions.
-5. Tap **Start monitoring**.
+- **Android Studio**: open `android-screenshot-deleter`, let Gradle sync, then **Build > Build Bundle(s) / APK(s) > Build APK(s)**. Output: `app/build/outputs/apk/debug/app-debug.apk`.
+- **CLI** (JDK 17 + Android SDK installed): `gradlew.bat assembleDebug`
+- **GitHub Actions**: workflow `.github/workflows/build-apk.yml` builds the debug APK and uploads the `screenshot-auto-deleter-debug-apk` artifact.
 
 ## Important Android behavior / limitations
 
-- **Background detection**: uses a foreground service + MediaStore observer. The user must allow notifications; OEM battery optimizations may still restrict background behavior.
+- **Overlay popup**: uses `SYSTEM_ALERT_WINDOW` (`TYPE_APPLICATION_OVERLAY`) from the foreground service. The user must enable “Display over other apps”.
 - **Deletion on Android 10+**: deleting media not owned by this app may throw `RecoverableSecurityException` and require user consent. This prototype schedules deletion via WorkManager; if consent is required at delete time, deletion may fail unless the app owns the item or the flow is extended with a user-consent prompt.
-- **Screenshot detection heuristic**: checks display name / relative path for "screenshot". This covers most devices but can vary by OEM/gallery app.
-- **Exact timing**: WorkManager delays are best-effort; doze/battery restrictions can affect exact execution on some devices. For stricter alarms, add `SCHEDULE_EXACT_ALARM`/`AlarmManager` handling.
+- **Screenshot detection heuristic**: checks display name / relative path for “screenshot”. Covers most devices but can vary by OEM/gallery app.
+- **Exact timing**: WorkManager delays are best-effort; doze/battery restrictions can affect exact execution on some devices.
 
 ## Key files
 
-- `app/src/main/AndroidManifest.xml` - permissions, service, receivers
-- `app/src/main/java/com/example/screenshotautodeleter/ScreenshotMonitorService.kt` - foreground monitor + notification popup
-- `app/src/main/java/com/example/screenshotautodeleter/DeleteActionReceiver.kt` - handles timer/keep actions
-- `app/src/main/java/com/example/screenshotautodeleter/DeleteScreenshotWorker.kt` - deletes screenshot after delay
-- `app/src/main/java/com/example/screenshotautodeleter/MainActivity.kt` - permission + start/stop UI
+- `app/src/main/res/layout/dialog_screenshot_prompt.xml` — the dark **Mark** popup design
+- `app/src/main/java/com/example/screenshotautodeleter/ScreenshotPromptOverlay.kt` — shows/dismisses the overlay
+- `app/src/main/java/com/example/screenshotautodeleter/ScreenshotMonitorService.kt` — foreground monitor + notification fallback
+- `app/src/main/java/com/example/screenshotautodeleter/DeleteScheduler.kt` — schedules timed deletion
+- `app/src/main/java/com/example/screenshotautodeleter/DeleteScreenshotWorker.kt` — deletes the screenshot
+- `app/src/main/java/com/example/screenshotautodeleter/MainActivity.kt` — permissions + start/stop UI

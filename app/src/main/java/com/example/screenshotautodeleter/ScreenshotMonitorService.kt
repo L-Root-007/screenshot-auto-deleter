@@ -15,6 +15,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.provider.MediaStore
+import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import java.text.DateFormat
 import java.util.Date
@@ -25,6 +26,7 @@ class ScreenshotMonitorService : Service() {
     private lateinit var observer: ScreenshotObserver
     private val handler = Handler(Looper.getMainLooper())
     private var lastHandledId: Long = -1
+    private var overlay: ScreenshotPromptOverlay? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -43,6 +45,8 @@ class ScreenshotMonitorService : Service() {
     }
 
     override fun onDestroy() {
+        overlay?.dismiss()
+        overlay = null
         contentResolver.unregisterContentObserver(observer)
         super.onDestroy()
     }
@@ -56,7 +60,13 @@ class ScreenshotMonitorService : Service() {
         val ageSec = abs(System.currentTimeMillis() / 1000 - info.dateAddedSeconds)
         if (ageSec > 30) return
         lastHandledId = info.id
-        showScreenshotNotification(info)
+
+        if (Settings.canDrawOverlays(this)) {
+            overlay?.dismiss()
+            overlay = ScreenshotPromptOverlay(this, info).also { it.show() }
+        } else {
+            showScreenshotNotification(info)
+        }
     }
 
     private fun showScreenshotNotification(info: ScreenshotInfo) {
